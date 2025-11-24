@@ -1,0 +1,56 @@
+use std::fmt::{Display, Formatter};
+use rust_decimal::Decimal;
+
+#[derive(Debug, PartialEq, Copy, Clone)]
+pub enum Token {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Caret,
+    LeftParen,
+    RightParen,
+    Number(Decimal),
+    EOF
+}
+
+impl Token {
+    pub fn get_precedence(&self) -> OperatorPrecedence {
+        use Token::*;
+        use OperatorPrecedence::*;
+
+        match self {
+            Add | Subtract => AddOrSubtract,
+            Multiply | Divide => MultiplyOrDivide,
+            Caret => Power,
+            _ => Default
+        }
+    }
+}
+
+impl Display for Token {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        use Token::*;
+
+        match self {
+            Add => write!(f, "+"),
+            Subtract => write!(f, "-"),
+            Multiply => write!(f, "*"),
+            Divide => write!(f, "/"),
+            Caret => write!(f, "^"),
+            LeftParen => write!(f, "("),
+            RightParen => write!(f, ")"),
+            Number(n) => write!(f, "{}", n),
+            EOF => write!(f, "EOF")
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, PartialOrd, Copy, Clone)]
+pub enum OperatorPrecedence {
+    Default,
+    AddOrSubtract,
+    MultiplyOrDivide,
+    Power,
+    Negative
+}
